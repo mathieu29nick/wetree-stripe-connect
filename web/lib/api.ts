@@ -1,4 +1,5 @@
 import type { Product } from '@/types/product';
+import { PurchaseRequest } from '@/types/request';
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ??
@@ -130,6 +131,44 @@ export async function createRequest(
   } catch {
     return {
       data: null,
+      error:
+        'Impossible de contacter le serveur.',
+    };
+  }
+}
+
+export interface GetRequestsResult {
+  requests: PurchaseRequest[];
+  error: string | null;
+}
+
+export async function getRequests(): Promise<GetRequestsResult> {
+  try {
+    const response = await fetch(
+      `${API_URL}/requests`,
+      {
+        cache: 'no-store',
+      },
+    );
+
+    if (!response.ok) {
+      return {
+        requests: [],
+        error:
+          'Impossible de récupérer les demandes.',
+      };
+    }
+
+    const requests: PurchaseRequest[] =
+      await response.json();
+
+    return {
+      requests,
+      error: null,
+    };
+  } catch {
+    return {
+      requests: [],
       error:
         'Impossible de contacter le serveur.',
     };
