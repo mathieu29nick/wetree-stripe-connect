@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
@@ -57,6 +58,7 @@ export class Product {
 
   @Column({
     name: 'product_type',
+    type: 'varchar',
     nullable: true,
   })
   productType!: string | null;
@@ -68,6 +70,12 @@ export class Product {
   })
   status!: ProductStatus;
 
+  @Column({
+    name: 'seller_id',
+    type: 'uuid',
+  })
+  sellerId!: string;
+
   @ManyToOne(
     () => Seller,
     (seller) => seller.products,
@@ -76,12 +84,10 @@ export class Product {
       onDelete: 'CASCADE',
     },
   )
-  seller!: Seller;
-
-  @Column({
+  @JoinColumn({
     name: 'seller_id',
   })
-  sellerId!: string;
+  seller!: Seller;
 
   @OneToMany(
     () => PurchaseRequest,

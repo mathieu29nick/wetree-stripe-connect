@@ -1,18 +1,24 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { PricingService } from './pricing.service';
+import { describe, it } from 'node:test';
 
 describe('PricingService', () => {
-  let service: PricingService;
+  const service =
+    new PricingService();
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [PricingService],
-    }).compile();
+  it('should calculate commissions correctly', () => {
+    const result =
+      service.calculate(
+        10000,
+        1,
+      );
 
-    service = module.get<PricingService>(PricingService);
-  });
-
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+    expect(result).toEqual({
+      baseAmountCents: 10000,
+      buyerFeeCents: 500,
+      sellerFeeCents: 1000,
+      buyerTotalCents: 10500,
+      sellerNetCents: 9000,
+      applicationFeeCents: 1500,
+    });
   });
 });

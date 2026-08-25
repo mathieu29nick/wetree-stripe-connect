@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -84,6 +85,7 @@ export class PurchaseRequest {
 
   @Column({
     name: 'stripe_payment_intent_id',
+    type: 'varchar',
     nullable: true,
     unique: true,
   })
@@ -96,6 +98,12 @@ export class PurchaseRequest {
   })
   status!: RequestStatus;
 
+  @Column({
+    name: 'product_id',
+    type: 'uuid',
+  })
+  productId!: string;
+
   @ManyToOne(
     () => Product,
     (product) => product.requests,
@@ -104,12 +112,10 @@ export class PurchaseRequest {
       onDelete: 'CASCADE',
     },
   )
-  product!: Product;
-
-  @Column({
+  @JoinColumn({
     name: 'product_id',
   })
-  productId!: string;
+  product!: Product;
 
   @CreateDateColumn({
     name: 'created_at',
