@@ -6,19 +6,29 @@ import {
 } from 'react';
 
 import { useParams } from 'next/navigation';
+
 import Sidebar from '@/components/layout/Sidebar';
 import ProductDetail from '@/components/product/ProductDetail';
+
 import { getProduct } from '@/lib/api';
+
 import type { Product } from '@/types/product';
+
+import styles from './page.module.css';
 
 export default function ProductPage() {
   const params = useParams<{
     id: string;
   }>();
 
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [product, setProduct] =
+    useState<Product | null>(null);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [error, setError] =
+    useState<string | null>(null);
 
   useEffect(() => {
     async function loadProduct() {
@@ -66,9 +76,11 @@ export default function ProductPage() {
   return (
     <>
       <Sidebar />
+
       {loading && (
         <ProductLoading />
       )}
+
       {!loading && error && (
         <ProductError
           message={error}
@@ -77,6 +89,7 @@ export default function ProductPage() {
           }}
         />
       )}
+
       {!loading &&
         !error &&
         product && (
@@ -90,21 +103,13 @@ export default function ProductPage() {
 
 function ProductLoading() {
   return (
-    <main
-      style={{
-        marginLeft:
-          'var(--sidebar-width)',
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <div
-        style={{
-          textAlign: 'center',
-        }}
-      >
+    <main className={styles.statePage}>
+      <div className={styles.stateContent}>
+        <div
+          className={styles.loader}
+          aria-hidden="true"
+        />
+
         <p>
           Chargement du produit...
         </p>
@@ -123,45 +128,22 @@ function ProductError({
   onRetry,
 }: ProductErrorProps) {
   return (
-    <main
-      style={{
-        marginLeft:
-          'var(--sidebar-width)',
+    <main className={styles.statePage}>
+      <div className={styles.stateContent}>
+        <h2>
+          Impossible de charger le produit
+        </h2>
 
-        minHeight: '100vh',
+        <p>{message}</p>
 
-        display: 'flex',
-        flexDirection: 'column',
-
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        gap: '12px',
-
-        textAlign: 'center',
-      }}
-    >
-      <h2>
-        Impossible de charger le produit
-      </h2>
-
-      <button
-        type="button"
-        onClick={onRetry}
-        style={{
-          padding: '10px 18px',
-
-          border: 'none',
-          borderRadius: '10px',
-
-          background:
-            'var(--green)',
-
-          color: 'white',
-        }}
-      >
-        Réessayer
-      </button>
+        <button
+          type="button"
+          onClick={onRetry}
+          className={styles.retryButton}
+        >
+          Réessayer
+        </button>
+      </div>
     </main>
   );
 }
