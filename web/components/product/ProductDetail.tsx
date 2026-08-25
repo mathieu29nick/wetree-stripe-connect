@@ -13,6 +13,7 @@ import {
   Star,
   TreeDeciduous,
   WeightTilde,
+  HandHelping,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -159,6 +160,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               className={styles.buyButton}
               onClick={handleRequest}
             >
+              <HandHelping size={20} />
               Acheter
             </button>
           </div>

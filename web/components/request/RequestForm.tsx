@@ -152,9 +152,7 @@ export default function RequestForm({
         result.data.request.id,
       );
 
-      router.push(
-        `/payment?requestId=${result.data.request.id}`,
-      );
+      router.push(`/`);
     } catch {
       setError(
         'Une erreur inattendue est survenue.',
