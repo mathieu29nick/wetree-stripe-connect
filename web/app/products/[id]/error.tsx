@@ -1,5 +1,7 @@
 'use client';
 
+import Sidebar from "@/components/layout/Sidebar";
+
 interface ProductErrorProps {
   error: Error & {
     digest?: string;
@@ -12,25 +14,32 @@ export default function ProductError({
   reset,
 }: ProductErrorProps) {
   return (
-    <div
-      style={{
-        padding: '40px',
-      }}
-    >
-      <h2>
-        Impossible de charger le produit
-      </h2>
-
-      <p>
-        {error.message}
-      </p>
-
-      <button
-        type="button"
-        onClick={reset}
+    <>
+      <Sidebar />
+      <div
+        style={{
+          marginLeft: 'var(--sidebar-width)',
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
-        Réessayer
-      </button>
-    </div>
+        <h2>
+          Impossible de charger le produit
+        </h2>
+
+        <p>
+          {error.message}
+        </p>
+
+        <button
+          type="button"
+          onClick={reset}
+        >
+          Réessayer
+        </button>
+      </div>
+    </>
   );
 }

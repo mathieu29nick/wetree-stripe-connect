@@ -1,179 +1,228 @@
 'use client';
 
 import {
+  ArrowLeft,
   CalendarDays,
-  Clock,
+  Clock3,
   Heart,
   MapPin,
-  Package,
-  Share2,
+  Scale,
+  Sprout,
+  Tag,
+  UserRound,
+  Star,
+  TreeDeciduous,
+  WeightTilde,
 } from 'lucide-react';
-
 import { useRouter } from 'next/navigation';
-
+import Image from 'next/image';
+import productImage from '@/public/pear.png';
 import type { Product } from '@/types/product';
-
 import styles from './ProductDetail.module.css';
 
 interface ProductDetailProps {
   product: Product;
 }
 
-function formatPrice(
-  cents: number,
-): string {
-  return new Intl.NumberFormat(
-    'fr-FR',
-    {
-      style: 'currency',
-      currency: 'EUR',
-    },
-  ).format(cents / 100);
+function formatPrice(cents: number): string {
+  return new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
 }
 
-export default function ProductDetail({
-  product,
-}: ProductDetailProps) {
-  const router = useRouter();
+function getProductTypeLabel(productType?: string | null): string {
+  if (!productType) return 'Produit local';
+  return productType;
+}
 
+function getEstimatedQuantityLabel(value?: number | null): string {
+  if (value == null) return '-';
+  return String(value);
+}
+
+export default function ProductDetail({ product }: ProductDetailProps) {
+  const router = useRouter();
   const handleRequest = () => {
-    router.push(
-      `/requests/new?productId=${product.id}`,
-    );
+    router.push(`/requests/new?productId=${product.id}`);
   };
+  const isPublished = product?.status === 'published';
 
   return (
     <main className={styles.page}>
-      <section className={styles.header}>
-        <div>
-          <span className={styles.category}>
-            {product.productType ??
-              'Produit local'}
-          </span>
-
-          <h1>{product.title}</h1>
-        </div>
-
-        <div className={styles.actions}>
+      <div className={styles.topbar}>
+        <div className={styles.topbarLeft}>
           <button
-            className={styles.iconButton}
-            aria-label="Partager"
+            type="button"
+            className={styles.backButton}
+            onClick={() => router.back()}
+            aria-label="Retour"
           >
-            <Share2 size={20} />
+            <ArrowLeft size={18} />
           </button>
 
-          <button
-            className={styles.iconButton}
-            aria-label="Ajouter aux favoris"
-          >
-            <Heart size={20} />
-          </button>
+          <h1 className={styles.pageTitle}>Détail du produit</h1>
         </div>
-      </section>
 
-      <div className={styles.content}>
-        <section
-          className={styles.productVisual}
+        <button
+          type="button"
+          className={styles.favoriteButton}
+          aria-label="Ajouter aux favoris"
         >
-          <div className={styles.imagePlaceholder}>
-            <span>🌿</span>
+          <Heart size={18} />
+          <span>Ajouter aux favoris</span>
+        </button>
+      </div>
+
+      <div className={styles.grid}>
+        {/* LEFT PANEL */}
+        <section className={styles.leftCard}>
+          <div className={styles.imageSection}>
+            <button
+              type="button"
+              className={styles.imageBackButton}
+              onClick={() => router.back()}
+              aria-label="Retour"
+            >
+              <ArrowLeft size={16} />
+            </button>
+
+            <span
+              className={`${styles.statusBadge} ${
+                isPublished
+                  ? styles.statusPublished
+                  : styles.statusUnavailable
+              }`}
+            >
+              {isPublished ? 'Disponible' : 'Indisponible'}
+            </span>
+
+            <div>
+              <div className={styles.visualInner}>
+                <Image
+                  src={productImage}
+                  alt={product.title}
+                  className={styles.productImage}
+                  priority
+                />
+              </div>
+            </div>
           </div>
 
-          <div className={styles.priceBlock}>
-            <strong>
-              {formatPrice(
-                product.unitPriceCents,
-              )}
-            </strong>
+          <div className={styles.contentSection}>
+            <h2 className={styles.productTitle}>{product.title}</h2>
 
-            <span>par unité</span>
+            <div className={styles.metaList}>
+              <div className={styles.metaItem}>
+                <MapPin size={16} />
+                <span>{product.location}</span>
+              </div>
+
+              <div className={styles.metaItem}>
+                <Tag size={16} />
+                <span>{formatPrice(product.unitPriceCents)} / unité</span>
+              </div>
+
+              <div className={styles.metaItem}>
+                <CalendarDays size={16} />
+                <span>{product.harvestDay}</span>
+              </div>
+
+              <div className={styles.metaItem}>
+                <Clock3 size={16} />
+                <span>{product.dayPeriod}</span>
+              </div>
+            </div>
+
+            <div className={styles.ownerBlock}>
+              <div className={styles.ownerAvatar}>
+                <UserRound size={24} />
+              </div>
+
+              <div className={styles.ownerInfo}>
+                <h3>{product.seller.name}</h3>
+                <p>Propriétaire</p>
+
+                <div className={styles.rating}>
+                  <Star size={14} fill="currentColor" />
+                  <span>4,8 (27 avis)</span>
+                </div>
+              </div>
+            </div>
+
+            <p className={styles.description}>{product.description}</p>
+
+            <button
+              type="button"
+              className={styles.buyButton}
+              onClick={handleRequest}
+            >
+              Acheter
+            </button>
           </div>
         </section>
 
-        <section className={styles.information}>
-          <div className={styles.seller}>
-            <div
-              className={styles.avatar}
-            >
-              {product.seller.name
-                .charAt(0)
-                .toUpperCase()}
+        {/* RIGHT PANEL */}
+        <section className={styles.rightCard}>
+          <h3 className={styles.infoTitle}>Informations sur le produit</h3>
+
+          <div className={styles.infoTable}>
+            <div className={styles.infoRow}>
+              <div className={styles.infoLabel}>
+                <MapPin size={15} />
+                <span>Localisation</span>
+              </div>
+              <div className={styles.infoValue}>{product.location}</div>
             </div>
 
-            <div>
-              <span>Proposé par</span>
+            <div className={styles.infoRow}>
+              <div className={styles.infoLabel}>
+                <Tag size={15} />
+                <span>Prix</span>
+              </div>
+              <div className={styles.infoValue}>
+                {formatPrice(product.unitPriceCents)} / unité
+              </div>
+            </div>
 
-              <strong>
-                {product.seller.name}
-              </strong>
+            <div className={styles.infoRow}>
+              <div className={styles.infoLabel}>
+                <CalendarDays size={15} />
+                <span>Jour de récolte</span>
+              </div>
+              <div className={styles.infoValue}>{product.harvestDay}</div>
+            </div>
+
+            <div className={styles.infoRow}>
+              <div className={styles.infoLabel}>
+                <Clock3 size={15} />
+                <span>Période de la journée</span>
+              </div>
+              <div className={styles.infoValue}>{product.dayPeriod}</div>
+            </div>
+
+            <div className={styles.infoRow}>
+              <div className={styles.infoLabel}>
+                <WeightTilde size={15} />
+                <span>Quantité estimée</span>
+              </div>
+              <div className={styles.infoValue}>
+                {getEstimatedQuantityLabel(product.estimatedQuantity)}
+              </div>
+            </div>
+
+            <div className={styles.infoRow}>
+              <div className={styles.infoLabel}>
+                <TreeDeciduous size={15} />
+                <span>Type de produit</span>
+              </div>
+              <div className={styles.infoValue}>
+                {getProductTypeLabel(product.productType)}
+              </div>
             </div>
           </div>
-
-          <p className={styles.description}>
-            {product.description}
-          </p>
-
-          <div className={styles.details}>
-            <div className={styles.detail}>
-              <MapPin size={20} />
-
-              <div>
-                <span>Lieu</span>
-                <strong>
-                  {product.location}
-                </strong>
-              </div>
-            </div>
-
-            <div className={styles.detail}>
-              <CalendarDays size={20} />
-
-              <div>
-                <span>Jour</span>
-                <strong>
-                  {product.harvestDay}
-                </strong>
-              </div>
-            </div>
-
-            <div className={styles.detail}>
-              <Clock size={20} />
-
-              <div>
-                <span>Créneau</span>
-                <strong>
-                  {product.dayPeriod}
-                </strong>
-              </div>
-            </div>
-
-            {product.estimatedQuantity && (
-              <div className={styles.detail}>
-                <Package size={20} />
-
-                <div>
-                  <span>
-                    Quantité disponible
-                  </span>
-
-                  <strong>
-                    {
-                      product.estimatedQuantity
-                    }
-                  </strong>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <button
-            onClick={handleRequest}
-            className={
-              styles.requestButton
-            }
-          >
-            Faire une demande
-          </button>
         </section>
       </div>
     </main>
