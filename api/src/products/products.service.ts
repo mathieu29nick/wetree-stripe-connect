@@ -78,4 +78,18 @@ export class ProductsService {
 
     return product;
   }
+
+  async findAll(): Promise<Product[]> {
+    return this.productRepository.find({
+      where: {
+        status: ProductStatus.PUBLISHED,
+      },
+      relations: {
+        seller: true,
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+    });
+  }
 }

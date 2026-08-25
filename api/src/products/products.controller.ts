@@ -35,6 +35,11 @@ export class ProductsController {
     return this.productsService.create(dto);
   }
 
+  @Get()
+  findAll() {
+    return this.productsService.findAll();
+  }
+
   /**
    * GET /products/:id
    *
